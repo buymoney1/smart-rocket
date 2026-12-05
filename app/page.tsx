@@ -55,7 +55,7 @@ export default async function LandingPage() {
             <Activity className="size-5" />
           </span>
           <div>
-            <div className="text-lg font-bold">TTSwing</div>
+            <div className="text-lg font-bold">Baymani</div>
             <div className="text-[10px] text-slate-500">Table Tennis Intelligence</div>
           </div>
         </div>
@@ -97,7 +97,7 @@ export default async function LandingPage() {
             <span className="text-emerald-400">بهتر بازی کن.</span>
           </h1>
           <p className="max-w-lg text-sm leading-7 text-slate-400">
-            TTSwing یک اکوسیستم هوشمند برای شناخت، تحلیل و بهبود عملکرد بازیکنان تنیس روی میز است.
+            Baymani یک اکوسیستم هوشمند برای شناخت، تحلیل و بهبود عملکرد بازیکنان تنیس روی میز است.
             هر ضربه قابل تحلیل است، هر تحلیل به یک شاخص واقعی متصل است و هر پیشنهاد با هدف بهبود
             عملکرد ارائه می‌شود.
           </p>
@@ -166,7 +166,7 @@ export default async function LandingPage() {
       </section>
 
       <footer className="mt-20 border-t border-white/10 pt-6 text-center text-xs text-slate-600">
-        TTSwing — Train Smarter. Analyze Deeper. Play Better.
+        Baymani — Train Smarter. Analyze Deeper. Play Better.
       </footer>
     </main>
   );
