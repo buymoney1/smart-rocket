@@ -1,0 +1,310 @@
+// TTSwing Prisma schema — MongoDB Atlas
+// NOTE: MongoDB Prisma does not support enums. Discriminated values (roles,
+// statuses, stroke types) are stored as strings and validated in TypeScript/Zod.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Users & auth
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  email         String   @unique // legacy / synthetic for phone-only signups
+  phoneNumber   String? // E.164-ish normalized; uniqueness enforced in service layer
+  phoneVerified Boolean  @default(false)
+  passwordHash  String
+  name          String
+  role          String   @default("USER") // USER | ADMIN
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  profile  PlayerProfile?
+  devices  RacketDevice[]
+  sessions TrainingSession[]
+  scores   PerformanceScore[]
+  insights CoachingInsight[]
+  poses    RacketPose[]
+
+  @@index([phoneNumber])
+}
+
+model PlayerProfile {
+  id                        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId                    String   @unique @db.ObjectId
+  user                      User     @relation(fields: [userId], references: [id])
+  fullName                  String?
+  username                  String?
+  avatarUrl                 String?
+  country                   String?
+  playingHand               String? // RIGHT | LEFT
+  playingLevel              String? // BEGINNER | INTERMEDIATE | ADVANCED | PRO
+  playingStyle              String? // OFFENSIVE | DEFENSIVE | ALLROUND
+  experienceYears           Int?
+  preferredFrequencyPerWeek Int?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Devices & sensors
+// ---------------------------------------------------------------------------
+
+model RacketDevice {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String   @db.ObjectId
+  user              User     @relation(fields: [userId], references: [id])
+  deviceId          String   @unique // hardware / BLE identifier — one owner only
+  name              String
+  model             String?
+  firmwareVersion   String?
+  hardwareVersion   String?
+  sensorModel       String?
+  samplingRateHz    Int?
+  calibrationStatus String   @default("UNCALIBRATED") // UNCALIBRATED | CALIBRATED | STALE
+  status            String   @default("DISCONNECTED") // DISCONNECTED | CONNECTED
+  lastConnectedAt   DateTime?
+  lastActiveAt      DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  sessions    TrainingSession[]
+  calibration SensorCalibration?
+
+  @@index([userId])
+}
+
+model SensorCalibration {
+  id         String       @id @default(auto()) @map("_id") @db.ObjectId
+  deviceId   String       @unique @db.ObjectId
+  device     RacketDevice @relation(fields: [deviceId], references: [id])
+  accelBias  Json // { x, y, z } in g
+  gyroBias   Json // { x, y, z } in deg/s
+  noiseLevel Float?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Training sessions & sensor data
+// ---------------------------------------------------------------------------
+
+model TrainingSession {
+  id               String        @id @default(auto()) @map("_id") @db.ObjectId
+  userId           String        @db.ObjectId
+  user             User          @relation(fields: [userId], references: [id])
+  deviceRecordId   String?       @db.ObjectId
+  device           RacketDevice? @relation(fields: [deviceRecordId], references: [id])
+  status           String        @default("CREATED")
+  startedAt        DateTime?
+  endedAt          DateTime?
+  durationSec      Float?
+  sampleCount      Int           @default(0)
+  strokeCount      Int           @default(0)
+  algorithmVersion String?
+  notes            String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  batches  SensorBatch[]
+  strokes  DetectedStroke[]
+  scores   PerformanceScore[]
+  insights CoachingInsight[]
+  poses    RacketPose[]
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+// Raw sensor data is stored in bounded batches (not one doc per packet) to keep
+// document size well under MongoDB's 16 MB limit and write pressure low.
+model SensorBatch {
+  id               String          @id @default(auto()) @map("_id") @db.ObjectId
+  sessionId        String          @db.ObjectId
+  session          TrainingSession @relation(fields: [sessionId], references: [id])
+  userId           String          @db.ObjectId
+  startTimestampMs Float
+  endTimestampMs   Float
+  sampleCount      Int
+  samplingRateHz   Int
+  dataVersion      String          @default("v1")
+  payload          String // compact JSON array of packed samples
+  integrityHash    String?
+  createdAt        DateTime        @default(now())
+
+  @@index([sessionId])
+  @@index([userId])
+}
+
+model DetectedStroke {
+  id           String          @id @default(auto()) @map("_id") @db.ObjectId
+  sessionId    String          @db.ObjectId
+  session      TrainingSession @relation(fields: [sessionId], references: [id])
+  userId       String          @db.ObjectId
+  strokeIndex  Int
+  timestampMs  Float
+  durationMs   Float
+  strokeType   String
+  confidence   Float
+  peakAccelG   Float
+  meanAccelG   Float
+  peakGyroDps  Float
+  meanGyroDps  Float
+  jerk         Float?
+  qualityFlags String[]
+  features     Json?
+  createdAt    DateTime        @default(now())
+
+  @@index([sessionId])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Analytics & coaching
+// ---------------------------------------------------------------------------
+
+model PerformanceScore {
+  id                  String          @id @default(auto()) @map("_id") @db.ObjectId
+  sessionId           String          @db.ObjectId
+  session             TrainingSession @relation(fields: [sessionId], references: [id])
+  userId              String          @db.ObjectId
+  user                User            @relation(fields: [userId], references: [id])
+  algorithmVersion    String
+  overall             Float?
+  forehand            Float?
+  backhand            Float?
+  serve               Float?
+  swingControl        Float?
+  movementConsistency Float?
+  accelerationControl Float?
+  motionStability     Float?
+  repeatability       Float?
+  details             Json?
+  createdAt           DateTime        @default(now())
+
+  @@index([sessionId])
+  @@index([userId, createdAt])
+}
+
+model CoachingInsight {
+  id             String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String           @db.ObjectId
+  user           User             @relation(fields: [userId], references: [id])
+  sessionId      String?          @db.ObjectId
+  session        TrainingSession? @relation(fields: [sessionId], references: [id])
+  kind           String // STRENGTH | WEAKNESS | RECOMMENDATION
+  title          String
+  body           String
+  metric         String?
+  playerValue    Float?
+  referenceValue Float?
+  difference     Float?
+  confidence     Float?
+  exercise       Json?
+  createdAt      DateTime         @default(now())
+
+  @@index([userId, createdAt])
+  @@index([sessionId])
+}
+
+// ---------------------------------------------------------------------------
+// Reference data & system
+// ---------------------------------------------------------------------------
+
+model ReferenceDatasetMeta {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  source      String
+  generatedAt DateTime
+  rowCount    Int
+  playerCount Int
+  version     String
+  stats       Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AlgorithmVersion {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  version     String   @unique
+  description String
+  createdAt   DateTime @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// Phone OTP verification (architecture-ready; activation needs a real SMS
+// provider via env credentials — see lib/sms/provider.ts and .env.example)
+// ---------------------------------------------------------------------------
+
+model OtpCode {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  phone      String // normalized phone number
+  codeHash   String // bcrypt hash of the 6-digit code (never store raw)
+  purpose    String // REGISTER | RESET
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([phone, purpose])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// 3D racket orientation / replay. One document per session holds a *downsampled*
+// orientation series (batch-based, not one doc per frame) so replay is cheap and
+// stays well under MongoDB's document limit.
+// ---------------------------------------------------------------------------
+
+model RacketPose {
+  id               String          @id @default(auto()) @map("_id") @db.ObjectId
+  sessionId        String          @db.ObjectId
+  session          TrainingSession @relation(fields: [sessionId], references: [id])
+  userId           String          @db.ObjectId
+  user             User            @relation(fields: [userId], references: [id])
+  startTimestampMs Float
+  endTimestampMs   Float
+  sampleCount      Int // number of stored (downsampled) orientation frames
+  sourceSampleRate Int // original IMU rate before downsampling
+  poseRateHz       Int // rate of stored frames
+  algorithmVersion String
+  // summary of the orientation analysis (roll/pitch/yaw stats + quality)
+  summary          Json?
+  // downsampled frames: [{ t, roll, pitch, yaw, qx, qy, qz, qw, conf }]
+  frames           String
+  createdAt        DateTime        @default(now())
+
+  @@index([sessionId])
+  @@index([userId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Reference orientation (READY FOR FUTURE LABELLED DATA). The current
+// TTSWING-main dataset contains only per-swing aggregates and NO ground-truth
+// racket orientation/quaternion. Until a dataset with real orientation angles
+// (per stroke type & phase) is imported here, the UI reports
+// "Reference Unavailable" and never fabricates reference angles.
+// ---------------------------------------------------------------------------
+
+model ReferenceOrientation {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  strokeType       String // e.g. FOREHAND_TOPSPIN, PUSH, BLOCK...
+  phase            String // PREPARATION | ACCELERATION | FOLLOW_THROUGH
+  rollMeanDeg      Float
+  pitchMeanDeg     Float
+  rollToleranceDeg Float
+  pitchToleranceDeg Float
+  sampleCount      Int
+  source           String // provenance of the reference measurements
+  createdAt        DateTime @default(now())
+
+  @@unique([strokeType, phase, source])
+  @@index([strokeType])
+}

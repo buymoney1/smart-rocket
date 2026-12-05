@@ -1,0 +1,245 @@
+{
+  "source": "TTSWING-main/dataset/TTSWING.csv",
+  "generatedAt": "2026-12-04T19:58:05.654Z",
+  "datasetInfo": {
+    "rows": 97350,
+    "uniquePlayers": 93,
+    "modes": {
+      "0": "swing_in_air",
+      "1": "full_power_stroke",
+      "2": "stable_hitting"
+    },
+    "note": "Aggregate per-swing features only. No raw waveforms and no stroke-type labels (forehand/backhand) exist in the source data. Comparisons are limited to peak/mean acceleration and angular velocity per swing."
+  },
+  "unitConversions": {
+    "acceleration": "LSB/G * (2/32768) => g",
+    "angularVelocity": "LSB/deg_s * (250/32768) => deg/s"
+  },
+  "modes": {
+    "swing_in_air": {
+      "mode": 0,
+      "metrics": {
+        "peakAccelG": {
+          "unit": "g",
+          "count": 7500,
+          "mean": 1.3107,
+          "median": 1.271,
+          "std": 0.4243,
+          "min": 0.105,
+          "max": 2.8742,
+          "p10": 0.8353,
+          "p25": 1.0003,
+          "p75": 1.5421,
+          "p90": 1.8755
+        },
+        "meanAccelG": {
+          "unit": "g",
+          "count": 7500,
+          "mean": 0.858,
+          "median": 0.8484,
+          "std": 0.2443,
+          "min": 0.092,
+          "max": 1.7049,
+          "p10": 0.5665,
+          "p25": 0.6905,
+          "p75": 1.0104,
+          "p90": 1.1777
+        },
+        "peakGyroDps": {
+          "unit": "dps",
+          "count": 7500,
+          "mean": 148.2294,
+          "median": 147.2774,
+          "std": 29.9456,
+          "min": 1.0081,
+          "max": 281.0224,
+          "p10": 116.7105,
+          "p25": 129.3855,
+          "p75": 165.5336,
+          "p90": 185.0871
+        },
+        "meanGyroDps": {
+          "unit": "dps",
+          "count": 7500,
+          "mean": 84.8787,
+          "median": 84.3115,
+          "std": 17.1967,
+          "min": 0.5279,
+          "max": 148.965,
+          "p10": 67.5747,
+          "p25": 75.8078,
+          "p75": 95.2751,
+          "p90": 104.9584
+        }
+      }
+    },
+    "full_power_stroke": {
+      "mode": 1,
+      "metrics": {
+        "peakAccelG": {
+          "unit": "g",
+          "count": 73850,
+          "mean": 0.8712,
+          "median": 0.8424,
+          "std": 0.298,
+          "min": 0.0303,
+          "max": 2.6088,
+          "p10": 0.5287,
+          "p25": 0.6731,
+          "p75": 1.0332,
+          "p90": 1.2504
+        },
+        "meanAccelG": {
+          "unit": "g",
+          "count": 73850,
+          "mean": 0.3553,
+          "median": 0.3533,
+          "std": 0.0782,
+          "min": 0.0268,
+          "max": 1.9263,
+          "p10": 0.2638,
+          "p25": 0.3085,
+          "p75": 0.3994,
+          "p90": 0.4459
+        },
+        "peakGyroDps": {
+          "unit": "dps",
+          "count": 73850,
+          "mean": 115.4052,
+          "median": 116.7969,
+          "std": 26.6073,
+          "min": 0.1626,
+          "max": 313.0377,
+          "p10": 82.1953,
+          "p25": 100.0574,
+          "p75": 131.5437,
+          "p90": 146.1135
+        },
+        "meanGyroDps": {
+          "unit": "dps",
+          "count": 73850,
+          "mean": 47.1048,
+          "median": 46.8337,
+          "std": 8.1543,
+          "min": 0.1486,
+          "max": 214.3709,
+          "p10": 38.1233,
+          "p25": 42.2501,
+          "p75": 51.6952,
+          "p90": 56.1631
+        }
+      }
+    },
+    "stable_hitting": {
+      "mode": 2,
+      "metrics": {
+        "peakAccelG": {
+          "unit": "g",
+          "count": 16000,
+          "mean": 1.1184,
+          "median": 0.9461,
+          "std": 0.8175,
+          "min": 0.0038,
+          "max": 2.9841,
+          "p10": 0.2537,
+          "p25": 0.3524,
+          "p75": 1.7997,
+          "p90": 2.3366
+        },
+        "meanAccelG": {
+          "unit": "g",
+          "count": 16000,
+          "mean": 0.4705,
+          "median": 0.345,
+          "std": 0.3014,
+          "min": 0.0035,
+          "max": 1.903,
+          "p10": 0.1742,
+          "p25": 0.2211,
+          "p75": 0.7033,
+          "p90": 0.9382
+        },
+        "peakGyroDps": {
+          "unit": "dps",
+          "count": 16000,
+          "mean": 111.5803,
+          "median": 96.4727,
+          "std": 61.3617,
+          "min": 0.2054,
+          "max": 285.9537,
+          "p10": 43.1676,
+          "p25": 56.9004,
+          "p75": 170.0732,
+          "p90": 192.3859
+        },
+        "meanGyroDps": {
+          "unit": "dps",
+          "count": 16000,
+          "mean": 52.5341,
+          "median": 49.2103,
+          "std": 22.0422,
+          "min": 0.1989,
+          "max": 179.6293,
+          "p10": 27.509,
+          "p25": 37.1897,
+          "p75": 69.9822,
+          "p90": 83.0389
+        }
+      }
+    }
+  },
+  "overall": {
+    "peakAccelG": {
+      "unit": "g",
+      "count": 97350,
+      "mean": 0.9457,
+      "median": 0.8693,
+      "std": 0.4587,
+      "min": 0.0038,
+      "max": 2.9841,
+      "p10": 0.4475,
+      "p25": 0.6595,
+      "p75": 1.1312,
+      "p90": 1.512
+    },
+    "meanAccelG": {
+      "unit": "g",
+      "count": 97350,
+      "mean": 0.413,
+      "median": 0.361,
+      "std": 0.2061,
+      "min": 0.0035,
+      "max": 1.9263,
+      "p10": 0.2428,
+      "p25": 0.3042,
+      "p75": 0.4305,
+      "p90": 0.7003
+    },
+    "peakGyroDps": {
+      "unit": "dps",
+      "count": 97350,
+      "mean": 117.3054,
+      "median": 118.5925,
+      "std": 36.1494,
+      "min": 0.1626,
+      "max": 313.0377,
+      "p10": 68.7252,
+      "p25": 97.1146,
+      "p75": 137.4901,
+      "p90": 161.7912
+    },
+    "meanGyroDps": {
+      "unit": "dps",
+      "count": 97350,
+      "mean": 50.9073,
+      "median": 47.7738,
+      "std": 15.9183,
+      "min": 0.1486,
+      "max": 214.3709,
+      "p10": 37.0313,
+      "p25": 42.228,
+      "p75": 54.6539,
+      "p90": 73.7014
+    }
+  }
+}
